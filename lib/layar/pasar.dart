@@ -72,7 +72,7 @@ class _LayarPasarState extends State<LayarPasar> {
         memuat = false;
         // data lama dipakai
         if (daftarKoin.isEmpty) {
-          galat = 'Gagal ambil data. Cek internet, lalu coba lagi.';
+          galat = pesanGalat(e);
         }
       });
     }

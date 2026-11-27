@@ -335,6 +335,48 @@ class _LayarPengaturanState extends State<LayarPengaturan> {
                 ),
               ),
             ),
+            SizedBox(height: 16),
+            Container(
+              decoration: BoxDecoration(
+                color: WarnaApp.permukaan,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: WarnaApp.pemisah, width: 0.5),
+              ),
+              child: GestureDetector(
+                onTap: () {
+                  showLicensePage(
+                    context: context,
+                    applicationName: 'CryptoWatch',
+                    applicationVersion: '1.0.1',
+                    applicationLegalese: 'Data harga dari CoinGecko API',
+                  );
+                },
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.description_outlined,
+                        size: 22,
+                        color: WarnaApp.teksUtama,
+                      ),
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          'Lisensi',
+                          style: TextStyle(color: WarnaApp.teksUtama),
+                        ),
+                      ),
+                      Icon(
+                        Icons.chevron_right,
+                        size: 20,
+                        color: WarnaApp.teksRedup,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
             SizedBox(height: 24),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,

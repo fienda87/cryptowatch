@@ -25,6 +25,7 @@ class _LayarDetailState extends State<LayarDetail> {
   List<Titik> titik = [];
   bool memuatGrafik = true;
   String galatGrafik = '';
+  String idKoin = '';
 
   // ringkasan
   String teksRingkas() {
@@ -53,6 +54,7 @@ class _LayarDetailState extends State<LayarDetail> {
     if (!mulai) {
       mulai = true;
       var koin = ModalRoute.of(context)!.settings.arguments as Koin;
+      idKoin = koin.id;
       muatInfo(koin.id);
       muatGrafik(koin.id);
     }
@@ -74,10 +76,21 @@ class _LayarDetailState extends State<LayarDetail> {
     }
   }
 
-  // grafik dari api
+  // grafik dari api, pakai simpanan kalau masih baru
   void muatGrafik(String id) async {
+    var simpan = await grafikTersimpan(id);
+    if (simpan.isNotEmpty) {
+      setState(() {
+        titik = simpan;
+        memuatGrafik = false;
+        galatGrafik = '';
+      });
+      return;
+    }
+
     try {
       var data = await ambilGrafik(id, 1);
+      await simpanGrafik(id, data);
       setState(() {
         titik = data;
         memuatGrafik = false;
@@ -86,9 +99,19 @@ class _LayarDetailState extends State<LayarDetail> {
     } catch (e) {
       setState(() {
         memuatGrafik = false;
-        galatGrafik = 'Grafik gagal dimuat.';
+        galatGrafik = pesanGalat(e);
       });
     }
+  }
+
+  // tombol coba lagi, buang simpanan dulu
+  void ulangGrafik() async {
+    await hapusGrafik(idKoin);
+    setState(() {
+      memuatGrafik = true;
+      galatGrafik = '';
+    });
+    muatGrafik(idKoin);
   }
 
   Widget kotakStat(String judul, String nilai) {
@@ -433,9 +456,27 @@ class _LayarDetailState extends State<LayarDetail> {
                       )
                     : (galatGrafik != ''
                           ? Center(
-                              child: Text(
-                                galatGrafik,
-                                style: TextStyle(color: WarnaApp.teksRedup),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Padding(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                    ),
+                                    child: Text(
+                                      galatGrafik,
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: WarnaApp.teksRedup,
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(height: 8),
+                                  TextButton(
+                                    onPressed: ulangGrafik,
+                                    child: Text('Coba lagi'),
+                                  ),
+                                ],
                               ),
                             )
                           : GrafikHarga(titik: titik, hari: 1, naik: naik)),

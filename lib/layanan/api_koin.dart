@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../model/koin.dart';
 
@@ -87,6 +88,64 @@ Future<Map<String, dynamic>> ambilInfoKoin(String id) async {
   var ath = ((data['market_data']?['ath']?['usd'] ?? 0) as num).toDouble();
 
   return {'deskripsi': baris.join('\n'), 'ath': ath};
+}
+
+// pesan galat yang enak dibaca
+String pesanGalat(Object e) {
+  var teks = e.toString();
+  if (teks.contains('429')) {
+    return 'Batas permintaan CoinGecko tercapai. Coba lagi sebentar.';
+  }
+  if (teks.contains('Timeout') ||
+      teks.contains('Socket') ||
+      teks.contains('host lookup')) {
+    return 'Tidak ada koneksi internet.';
+  }
+  return 'Gagal memuat data. Coba lagi.';
+}
+
+// grafik disimpan 15 menit biar tidak ambil ulang tiap buka
+Future<List<Titik>> grafikTersimpan(String id) async {
+  var toko = await SharedPreferences.getInstance();
+  var mentah = toko.getString('grafik_$id');
+  if (mentah == null) {
+    return [];
+  }
+
+  var isi = jsonDecode(mentah) as Map;
+  var waktu = DateTime.fromMillisecondsSinceEpoch(
+    (isi['waktu'] as num).toInt(),
+  );
+  if (DateTime.now().difference(waktu).inMinutes > 15) {
+    return [];
+  }
+
+  var hasil = <Titik>[];
+  for (var item in isi['titik'] as List) {
+    var waktuTitik = DateTime.fromMillisecondsSinceEpoch(
+      (item[0] as num).toInt(),
+    );
+    hasil.add(Titik(waktuTitik, (item[1] as num).toDouble()));
+  }
+  return hasil;
+}
+
+// simpan grafik ke perangkat
+Future<void> simpanGrafik(String id, List<Titik> titik) async {
+  var toko = await SharedPreferences.getInstance();
+  var baris = <List<num>>[];
+  for (var t in titik) {
+    baris.add([t.waktu.millisecondsSinceEpoch, t.harga]);
+  }
+
+  var isi = {'waktu': DateTime.now().millisecondsSinceEpoch, 'titik': baris};
+  await toko.setString('grafik_$id', jsonEncode(isi));
+}
+
+// buang grafik tersimpan, dipakai tombol coba lagi
+Future<void> hapusGrafik(String id) async {
+  var toko = await SharedPreferences.getInstance();
+  await toko.remove('grafik_$id');
 }
 
 // titik harga buat grafik
