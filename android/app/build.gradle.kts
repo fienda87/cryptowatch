@@ -52,7 +52,7 @@ android {
 
     buildTypes {
         release {
-            // tanda tangan pakai keystore sendiri
+
             signingConfig = signingConfigs.getByName("release")
         }
     }

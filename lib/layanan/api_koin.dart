@@ -4,6 +4,32 @@ import 'package:http/http.dart' as http;
 
 import '../model/koin.dart';
 
+// kunci demo diisi saat build: --dart-define=CG_KEY=...
+var kunciApi = const String.fromEnvironment('CG_KEY');
+
+// header tambahan, kosong kalau kunci belum diisi
+Map<String, String> get kepalaApi {
+  if (kunciApi == '') {
+    return {};
+  }
+  return {'x-cg-demo-api-key': kunciApi};
+}
+
+// ambil alamat, coba sekali lagi kalau kena batas permintaan
+Future<http.Response> ambilAlamat(String alamat) async {
+  var respon = await http
+      .get(Uri.parse(alamat), headers: kepalaApi)
+      .timeout(Duration(seconds: 10));
+
+  if (respon.statusCode == 429 || respon.statusCode >= 500) {
+    await Future.delayed(Duration(seconds: 2));
+    respon = await http
+        .get(Uri.parse(alamat), headers: kepalaApi)
+        .timeout(Duration(seconds: 10));
+  }
+  return respon;
+}
+
 // 50 koin teratas
 var alamatApi =
     'https://api.coingecko.com/api/v3/coins/markets'
@@ -12,9 +38,7 @@ var alamatApi =
 
 // ambil koin dari api
 Future<List<Koin>> ambilKoin() async {
-  var respon = await http
-      .get(Uri.parse(alamatApi))
-      .timeout(Duration(seconds: 10));
+  var respon = await ambilAlamat(alamatApi);
 
   if (respon.statusCode != 200) {
     throw 'server balas ${respon.statusCode}';
@@ -35,7 +59,7 @@ Future<Map<String, dynamic>> ambilInfoKoin(String id) async {
       '?localization=false&tickers=false&community_data=false'
       '&developer_data=false';
 
-  var respon = await http.get(Uri.parse(alamat)).timeout(Duration(seconds: 10));
+  var respon = await ambilAlamat(alamat);
 
   if (respon.statusCode != 200) {
     throw 'server balas ${respon.statusCode}';
@@ -71,7 +95,7 @@ Future<List<Titik>> ambilGrafik(String id, int hari) async {
       'https://api.coingecko.com/api/v3/coins/$id/market_chart'
       '?vs_currency=usd&days=$hari';
 
-  var respon = await http.get(Uri.parse(alamat)).timeout(Duration(seconds: 10));
+  var respon = await ambilAlamat(alamat);
 
   if (respon.statusCode != 200) {
     throw 'server balas ${respon.statusCode}';
