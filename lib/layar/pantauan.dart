@@ -29,9 +29,7 @@ class LayarPantauan extends StatelessWidget {
               daftarKoin = data;
               versiFavorit.value = versiFavorit.value + 1;
             } catch (e) {
-              pesan.showSnackBar(
-                SnackBar(content: Text('Gagal memperbarui data.')),
-              );
+              pesan.showSnackBar(SnackBar(content: Text(pesanGalat(e))));
             }
           },
           child: ListView(

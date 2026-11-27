@@ -20,6 +20,7 @@ class _LayarPasarState extends State<LayarPasar> {
   String cari = '';
   bool memuat = true;
   String galat = '';
+  String galatRefresh = '';
   Timer? tundaCari;
   Timer? jamRefresh;
 
@@ -44,13 +45,13 @@ class _LayarPasarState extends State<LayarPasar> {
 
   // ambil dari api
 
-  Future<void> muatKoin({bool paksa = false}) async {
+  Future<bool> muatKoin({bool paksa = false}) async {
     if (!paksa && daftarKoin.isNotEmpty) {
       setState(() {
         memuat = false;
         galat = '';
       });
-      return;
+      return true;
     }
 
     if (!paksa) {
@@ -66,15 +67,19 @@ class _LayarPasarState extends State<LayarPasar> {
         daftarKoin = data;
         memuat = false;
         galat = '';
+        galatRefresh = '';
       });
+      return true;
     } catch (e) {
       setState(() {
         memuat = false;
+        galatRefresh = pesanGalat(e);
         // data lama dipakai
         if (daftarKoin.isEmpty) {
-          galat = pesanGalat(e);
+          galat = galatRefresh;
         }
       });
+      return false;
     }
   }
 
@@ -152,7 +157,11 @@ class _LayarPasarState extends State<LayarPasar> {
     // tarik buat refresh
     return RefreshIndicator(
       onRefresh: () async {
-        await muatKoin(paksa: true);
+        var pesan = ScaffoldMessenger.of(context);
+        var sukses = await muatKoin(paksa: true);
+        if (!sukses) {
+          pesan.showSnackBar(SnackBar(content: Text(galatRefresh)));
+        }
       },
       child: ListView(
         physics: AlwaysScrollableScrollPhysics(),
@@ -190,7 +199,7 @@ class _LayarPasarState extends State<LayarPasar> {
           SizedBox(height: 12),
 
           SizedBox(
-            height: 40,
+            height: 48,
             child: ListView(
               scrollDirection: Axis.horizontal,
               children: [
@@ -219,19 +228,28 @@ class _LayarPasarState extends State<LayarPasar> {
               ),
               SizedBox(width: 8),
               GestureDetector(
-                onTap: () {
-                  muatKoin(paksa: true);
+                onTap: () async {
+                  var pesan = ScaffoldMessenger.of(context);
+                  var sukses = await muatKoin(paksa: true);
+                  if (!sukses) {
+                    pesan.showSnackBar(SnackBar(content: Text(galatRefresh)));
+                  }
                 },
                 child: Container(
-                  padding: EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: WarnaApp.permukaanTinggi,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.refresh,
-                    size: 16,
-                    color: WarnaApp.teksRedup,
+                  width: 48,
+                  height: 48,
+                  alignment: Alignment.center,
+                  child: Container(
+                    padding: EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: WarnaApp.permukaanTinggi,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.refresh,
+                      size: 16,
+                      color: WarnaApp.teksRedup,
+                    ),
                   ),
                 ),
               ),
@@ -273,19 +291,25 @@ class _LayarPasarState extends State<LayarPasar> {
         });
       },
       child: Container(
+        height: 48,
+        alignment: Alignment.center,
         margin: EdgeInsets.only(right: 8),
-        padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: aktif ? WarnaApp.aksen : WarnaApp.permukaan,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: aktif ? WarnaApp.aksen : WarnaApp.pemisah),
-        ),
-        child: Text(
-          teks,
-          style: TextStyle(
-            color: aktif ? Colors.black : WarnaApp.teksRedup,
-            fontSize: 13,
-            fontWeight: aktif ? FontWeight.w700 : FontWeight.w400,
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: aktif ? WarnaApp.aksen : WarnaApp.permukaan,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: aktif ? WarnaApp.aksen : WarnaApp.pemisah,
+            ),
+          ),
+          child: Text(
+            teks,
+            style: TextStyle(
+              color: aktif ? Colors.black : WarnaApp.teksRedup,
+              fontSize: 13,
+              fontWeight: aktif ? FontWeight.w700 : FontWeight.w400,
+            ),
           ),
         ),
       ),

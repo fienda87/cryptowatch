@@ -17,6 +17,7 @@ class _LayarPengaturanState extends State<LayarPengaturan> {
   String nama = '';
   String email = '';
   bool ubah = false;
+  var versiApp = '1.1.0';
   var kontrolNama = TextEditingController();
 
   @override
@@ -347,7 +348,7 @@ class _LayarPengaturanState extends State<LayarPengaturan> {
                   showLicensePage(
                     context: context,
                     applicationName: 'CryptoWatch',
-                    applicationVersion: '1.0.1',
+                    applicationVersion: versiApp,
                     applicationLegalese: 'Data harga dari CoinGecko API',
                   );
                 },
@@ -382,12 +383,7 @@ class _LayarPengaturanState extends State<LayarPengaturan> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'CryptoWatch v1.0.0',
-                  style: TextStyle(color: WarnaApp.teksRedup, fontSize: 12),
-                ),
-                SizedBox(height: 4),
-                Text(
-                  'Data harga dari CoinGecko API',
+                  'CryptoWatch v$versiApp',
                   style: TextStyle(color: WarnaApp.teksRedup, fontSize: 12),
                 ),
               ],

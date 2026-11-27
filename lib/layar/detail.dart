@@ -417,24 +417,9 @@ class _LayarDetailState extends State<LayarDetail> {
                     ),
                   ),
                   const Spacer(),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: WarnaApp.permukaanTinggi,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: WarnaApp.pemisah),
-                    ),
-                    child: Text(
-                      '24J',
-                      style: TextStyle(
-                        color: WarnaApp.teksUtama,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+                  Text(
+                    '24 jam',
+                    style: TextStyle(color: WarnaApp.teksRedup, fontSize: 12),
                   ),
                 ],
               ),

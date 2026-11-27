@@ -57,7 +57,7 @@ class _LayarMasukState extends State<LayarMasuk> {
       }
     } catch (e) {
       setState(() {
-        galat = 'Google gagal. Cek sidik jari SHA-1 di Firebase.';
+        galat = 'Google gagal. Coba lagi.';
         memuat = false;
       });
     }
@@ -205,27 +205,15 @@ class _LayarMasukState extends State<LayarMasuk> {
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            'G',
-                            style: TextStyle(
-                              color: Color(0xFF4285F4),
-                              fontSize: 19,
-                              fontWeight: FontWeight.w700,
-                            ),
+                      child: Center(
+                        child: Text(
+                          'Lanjutkan dengan Google',
+                          style: TextStyle(
+                            color: Color(0xFF1F1F1F),
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
                           ),
-                          SizedBox(width: 10),
-                          Text(
-                            'Lanjutkan dengan Google',
-                            style: TextStyle(
-                              color: Color(0xFF1F1F1F),
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
