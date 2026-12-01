@@ -49,22 +49,18 @@ class GrafikHarga extends StatelessWidget {
       atas = bawah + 1;
     }
 
-    var jarak = (atas - bawah) / 3;
-    var langkahBawah = (titik.length - 1) / 3;
-    if (langkahBawah < 1) {
-      langkahBawah = 1;
-    }
+    // kasih ruang tipis biar garis tidak nempel tepi
+    var ruang = (atas - bawah) * 0.1;
 
     var warna = naik ? WarnaApp.untung : WarnaApp.rugi;
 
     return LineChart(
       LineChartData(
-        minY: bawah,
-        maxY: atas,
+        minY: bawah - ruang,
+        maxY: atas + ruang,
         gridData: FlGridData(
           show: true,
           drawVerticalLine: false,
-          horizontalInterval: jarak,
           getDrawingHorizontalLine: (nilai) {
             return FlLine(color: WarnaApp.pemisah, strokeWidth: 0.5);
           },
@@ -78,11 +74,14 @@ class GrafikHarga extends StatelessWidget {
             sideTitles: SideTitles(
               showTitles: true,
               reservedSize: 58,
-              interval: jarak,
               getTitlesWidget: (nilai, info) {
-                return Text(
-                  formatRingkas(nilai),
-                  style: TextStyle(color: WarnaApp.teksRedup, fontSize: 9),
+                return SideTitleWidget(
+                  meta: info,
+                  space: 6,
+                  child: Text(
+                    '\$${info.formattedValue}',
+                    style: TextStyle(color: WarnaApp.teksRedup, fontSize: 9),
+                  ),
                 );
               },
             ),
@@ -91,7 +90,6 @@ class GrafikHarga extends StatelessWidget {
             sideTitles: SideTitles(
               showTitles: true,
               reservedSize: 24,
-              interval: langkahBawah,
               getTitlesWidget: (nilai, info) {
                 var i = nilai.toInt();
                 if (i < 0 || i >= titik.length) {

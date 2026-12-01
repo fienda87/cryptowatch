@@ -222,11 +222,6 @@ class _LayarPasarState extends State<LayarPasar> {
                 ),
               ),
               Spacer(),
-              Text(
-                '${hasil.length} koin',
-                style: TextStyle(color: WarnaApp.teksRedup, fontSize: 12),
-              ),
-              SizedBox(width: 8),
               GestureDetector(
                 onTap: () async {
                   var pesan = ScaffoldMessenger.of(context);
@@ -235,20 +230,21 @@ class _LayarPasarState extends State<LayarPasar> {
                     pesan.showSnackBar(SnackBar(content: Text(galatRefresh)));
                   }
                 },
-                child: Container(
+                child: SizedBox(
                   width: 48,
                   height: 48,
-                  alignment: Alignment.center,
-                  child: Container(
-                    padding: EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: WarnaApp.permukaanTinggi,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.refresh,
-                      size: 16,
-                      color: WarnaApp.teksRedup,
+                  child: Center(
+                    child: Container(
+                      padding: EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: WarnaApp.permukaanTinggi,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.refresh,
+                        size: 16,
+                        color: WarnaApp.teksRedup,
+                      ),
                     ),
                   ),
                 ),
@@ -290,25 +286,28 @@ class _LayarPasarState extends State<LayarPasar> {
           pilih = nomor;
         });
       },
-      child: Container(
-        height: 48,
-        alignment: Alignment.center,
-        margin: EdgeInsets.only(right: 8),
-        child: Container(
-          padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          decoration: BoxDecoration(
-            color: aktif ? WarnaApp.aksen : WarnaApp.permukaan,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: aktif ? WarnaApp.aksen : WarnaApp.pemisah,
-            ),
-          ),
-          child: Text(
-            teks,
-            style: TextStyle(
-              color: aktif ? Colors.black : WarnaApp.teksRedup,
-              fontSize: 13,
-              fontWeight: aktif ? FontWeight.w700 : FontWeight.w400,
+      child: Padding(
+        padding: EdgeInsets.only(right: 8),
+        child: SizedBox(
+          height: 48,
+          child: Center(
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              decoration: BoxDecoration(
+                color: aktif ? WarnaApp.aksen : WarnaApp.permukaan,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: aktif ? WarnaApp.aksen : WarnaApp.pemisah,
+                ),
+              ),
+              child: Text(
+                teks,
+                style: TextStyle(
+                  color: aktif ? Colors.black : WarnaApp.teksRedup,
+                  fontSize: 13,
+                  fontWeight: aktif ? FontWeight.w700 : FontWeight.w400,
+                ),
+              ),
             ),
           ),
         ),

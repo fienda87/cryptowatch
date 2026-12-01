@@ -16,13 +16,14 @@ Map<String, String> get kepalaApi {
   return {'x-cg-demo-api-key': kunciApi};
 }
 
-// ambil alamat, coba sekali lagi kalau kena batas permintaan
+// ambil alamat, coba sekali lagi kalau server lagi error
 Future<http.Response> ambilAlamat(String alamat) async {
   var respon = await http
       .get(Uri.parse(alamat), headers: kepalaApi)
       .timeout(Duration(seconds: 10));
 
-  if (respon.statusCode == 429 || respon.statusCode >= 500) {
+  // 429 artinya kena batas, coba ulang malah nambah beban
+  if (respon.statusCode >= 500) {
     await Future.delayed(Duration(seconds: 2));
     respon = await http
         .get(Uri.parse(alamat), headers: kepalaApi)

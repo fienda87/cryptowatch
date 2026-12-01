@@ -61,7 +61,7 @@ class _LayarDetailState extends State<LayarDetail> {
   }
 
   // info dari api
-  void muatInfo(String id) async {
+  Future<void> muatInfo(String id) async {
     try {
       var info = await ambilInfoKoin(id);
       setState(() {
@@ -77,7 +77,7 @@ class _LayarDetailState extends State<LayarDetail> {
   }
 
   // grafik dari api, pakai simpanan kalau masih baru
-  void muatGrafik(String id) async {
+  Future<void> muatGrafik(String id) async {
     var simpan = await grafikTersimpan(id);
     if (simpan.isNotEmpty) {
       setState(() {
@@ -112,6 +112,21 @@ class _LayarDetailState extends State<LayarDetail> {
       galatGrafik = '';
     });
     muatGrafik(idKoin);
+  }
+
+  // usap ke bawah, ambil ulang info + grafik
+  Future<void> segarkan() async {
+    if (idKoin == '') {
+      return;
+    }
+    await hapusGrafik(idKoin);
+    setState(() {
+      memuatDeskripsi = true;
+      memuatGrafik = true;
+      galatGrafik = '';
+    });
+    await muatInfo(idKoin);
+    await muatGrafik(idKoin);
   }
 
   Widget kotakStat(String judul, String nilai) {
@@ -292,245 +307,252 @@ class _LayarDetailState extends State<LayarDetail> {
       ),
       body: SafeArea(
         top: false,
-        child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(16, 16, 16, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                // kepala
-                children: [
-                  Container(
-                    width: 56,
-                    height: 56,
-                    clipBehavior: Clip.antiAlias,
-                    decoration: const BoxDecoration(
-                      color: WarnaApp.permukaanTinggi,
-                      shape: BoxShape.circle,
-                    ),
-                    child: CachedNetworkImage(
-                      imageUrl: koin.gambar,
+        child: RefreshIndicator(
+          onRefresh: segarkan,
+          child: SingleChildScrollView(
+            physics: AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.fromLTRB(16, 16, 16, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  // kepala
+                  children: [
+                    Container(
                       width: 56,
                       height: 56,
-                      fit: BoxFit.cover,
-                      placeholder: (context, url) {
-                        return SizedBox();
-                      },
-                      errorWidget: (context, url, error) {
-                        return Center(
-                          child: Text(
-                            koin.simbol[0],
-                            style: TextStyle(
-                              color: WarnaApp.teksUtama,
-                              fontSize: 20,
-                              fontWeight: FontWeight.w700,
+                      clipBehavior: Clip.antiAlias,
+                      decoration: const BoxDecoration(
+                        color: WarnaApp.permukaanTinggi,
+                        shape: BoxShape.circle,
+                      ),
+                      child: CachedNetworkImage(
+                        imageUrl: koin.gambar,
+                        width: 56,
+                        height: 56,
+                        fit: BoxFit.cover,
+                        placeholder: (context, url) {
+                          return SizedBox();
+                        },
+                        errorWidget: (context, url, error) {
+                          return Center(
+                            child: Text(
+                              koin.simbol[0],
+                              style: TextStyle(
+                                color: WarnaApp.teksUtama,
+                                fontSize: 20,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
-                          ),
-                        );
-                      },
+                          );
+                        },
+                      ),
                     ),
-                  ),
-                  SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Flexible(
-                              child: Text(
-                                koin.nama,
-                                style: gaya.headlineSmall?.copyWith(
-                                  color: WarnaApp.teksUtama,
-                                  fontWeight: FontWeight.w700,
+                    SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  koin.nama,
+                                  style: gaya.headlineSmall?.copyWith(
+                                    color: WarnaApp.teksUtama,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                               ),
+                              SizedBox(width: 8),
+                              chipPeringkat(koin),
+                            ],
+                          ),
+                          SizedBox(height: 2),
+                          Text(
+                            koin.simbol,
+                            style: gaya.bodyMedium?.copyWith(
+                              color: WarnaApp.teksRedup,
                             ),
-                            SizedBox(width: 8),
-                            chipPeringkat(koin),
-                          ],
-                        ),
-                        SizedBox(height: 2),
-                        Text(
-                          koin.simbol,
-                          style: gaya.bodyMedium?.copyWith(
-                            color: WarnaApp.teksRedup,
                           ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 12),
-              Row(
-                // harga
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    formatHarga(koin.harga),
-                    style: gaya.headlineMedium?.copyWith(
-                      color: WarnaApp.teksUtama,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  SizedBox(width: 8),
-                  Container(
-                    margin: const EdgeInsets.only(bottom: 4),
-                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: warnaUbah.withAlpha(30),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      '${naik ? '+' : ''}${koin.perubahan24j.toStringAsFixed(2)}%',
-                      style: TextStyle(
-                        color: warnaUbah,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
+                        ],
                       ),
                     ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 12),
-              Wrap(
-                // statistik
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  kotakStat('Kap Pasar', '\$${formatRingkas(koin.kapPasar)}'),
-                  kotakStat('Volume 24j', '\$${formatRingkas(koin.volume24j)}'),
-                  kotakStat('ATH', ath > 0 ? formatHarga(ath) : '-'),
-                ],
-              ),
-              SizedBox(height: 16),
-              Row(
-                children: [
-                  Text(
-                    'Grafik harga',
-                    style: gaya.titleMedium?.copyWith(
-                      color: WarnaApp.teksUtama,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const Spacer(),
-                  Text(
-                    '24 jam',
-                    style: TextStyle(color: WarnaApp.teksRedup, fontSize: 12),
-                  ),
-                ],
-              ),
-              SizedBox(height: 8),
-              Container(
-                height: 220,
-                padding: const EdgeInsets.fromLTRB(8, 16, 16, 8),
-                decoration: BoxDecoration(
-                  color: WarnaApp.permukaan,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: WarnaApp.pemisah, width: 0.5),
-                ),
-                child: memuatGrafik
-                    ? Center(
-                        child: Text(
-                          'Memuat grafik...',
-                          style: TextStyle(color: WarnaApp.teksRedup),
-                        ),
-                      )
-                    : (galatGrafik != ''
-                          ? Center(
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Padding(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                    ),
-                                    child: Text(
-                                      galatGrafik,
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        color: WarnaApp.teksRedup,
-                                      ),
-                                    ),
-                                  ),
-                                  SizedBox(height: 8),
-                                  TextButton(
-                                    onPressed: ulangGrafik,
-                                    child: Text('Coba lagi'),
-                                  ),
-                                ],
-                              ),
-                            )
-                          : GrafikHarga(titik: titik, hari: 1, naik: naik)),
-              ),
-              SizedBox(height: 16),
-              Text(
-                'Deskripsi',
-                style: gaya.titleMedium?.copyWith(
-                  color: WarnaApp.teksUtama,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              SizedBox(height: 8),
-              if (memuatDeskripsi)
-                Text(
-                  'Memuat deskripsi...',
-                  style: TextStyle(color: WarnaApp.teksRedup, fontSize: 14),
-                )
-              else if (deskripsiApi == '')
-                Text(
-                  'Deskripsi tidak tersedia.',
-                  style: TextStyle(color: WarnaApp.teksRedup, fontSize: 14),
-                )
-              else if (!bukaLebar)
-                Text(
-                  teksRingkas(),
-                  style: gaya.bodyMedium?.copyWith(
-                    color: WarnaApp.teksRedup,
-                    height: 1.5,
-                  ),
-                )
-              else
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (var paragraf in daftarParagraf())
-                      Padding(
-                        padding: EdgeInsets.only(bottom: 10),
-                        child: Text(
-                          paragraf,
-                          style: gaya.bodyMedium?.copyWith(
-                            color: WarnaApp.teksRedup,
-                            height: 1.5,
-                          ),
-                        ),
-                      ),
                   ],
                 ),
-              // buka/tutup
-              if (!memuatDeskripsi && deskripsiApi.length > 280)
-                GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      bukaLebar = !bukaLebar;
-                    });
-                  },
-                  child: Padding(
-                    padding: EdgeInsets.only(top: 8),
-                    child: Text(
-                      bukaLebar ? 'Tutup' : 'Baca selengkapnya',
-                      style: TextStyle(
-                        color: WarnaApp.aksen,
-                        fontSize: 13,
+                SizedBox(height: 12),
+                Row(
+                  // harga
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      formatHarga(koin.harga),
+                      style: gaya.headlineMedium?.copyWith(
+                        color: WarnaApp.teksUtama,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
+                    SizedBox(width: 8),
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 4),
+                      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: warnaUbah.withAlpha(30),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        '${naik ? '+' : ''}${koin.perubahan24j.toStringAsFixed(2)}%',
+                        style: TextStyle(
+                          color: warnaUbah,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: 12),
+                Wrap(
+                  // statistik
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    kotakStat('Kap Pasar', '\$${formatRingkas(koin.kapPasar)}'),
+                    kotakStat(
+                      'Volume 24j',
+                      '\$${formatRingkas(koin.volume24j)}',
+                    ),
+                    kotakStat('ATH', ath > 0 ? formatHarga(ath) : '-'),
+                  ],
+                ),
+                SizedBox(height: 16),
+                Row(
+                  children: [
+                    Text(
+                      'Grafik harga',
+                      style: gaya.titleMedium?.copyWith(
+                        color: WarnaApp.teksUtama,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      '24 jam',
+                      style: TextStyle(color: WarnaApp.teksRedup, fontSize: 12),
+                    ),
+                  ],
+                ),
+                SizedBox(height: 8),
+                Container(
+                  height: 220,
+                  padding: const EdgeInsets.fromLTRB(8, 16, 16, 8),
+                  decoration: BoxDecoration(
+                    color: WarnaApp.permukaan,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: WarnaApp.pemisah, width: 0.5),
+                  ),
+                  child: memuatGrafik
+                      ? Center(
+                          child: Text(
+                            'Memuat grafik...',
+                            style: TextStyle(color: WarnaApp.teksRedup),
+                          ),
+                        )
+                      : (galatGrafik != ''
+                            ? Center(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Padding(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                      ),
+                                      child: Text(
+                                        galatGrafik,
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          color: WarnaApp.teksRedup,
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(height: 8),
+                                    TextButton(
+                                      onPressed: ulangGrafik,
+                                      child: Text('Coba lagi'),
+                                    ),
+                                  ],
+                                ),
+                              )
+                            : GrafikHarga(titik: titik, hari: 1, naik: naik)),
+                ),
+                SizedBox(height: 16),
+                Text(
+                  'Deskripsi',
+                  style: gaya.titleMedium?.copyWith(
+                    color: WarnaApp.teksUtama,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-            ],
+                SizedBox(height: 8),
+                if (memuatDeskripsi)
+                  Text(
+                    'Memuat deskripsi...',
+                    style: TextStyle(color: WarnaApp.teksRedup, fontSize: 14),
+                  )
+                else if (deskripsiApi == '')
+                  Text(
+                    'Deskripsi tidak tersedia.',
+                    style: TextStyle(color: WarnaApp.teksRedup, fontSize: 14),
+                  )
+                else if (!bukaLebar)
+                  Text(
+                    teksRingkas(),
+                    style: gaya.bodyMedium?.copyWith(
+                      color: WarnaApp.teksRedup,
+                      height: 1.5,
+                    ),
+                  )
+                else
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (var paragraf in daftarParagraf())
+                        Padding(
+                          padding: EdgeInsets.only(bottom: 10),
+                          child: Text(
+                            paragraf,
+                            style: gaya.bodyMedium?.copyWith(
+                              color: WarnaApp.teksRedup,
+                              height: 1.5,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                // buka/tutup
+                if (!memuatDeskripsi && deskripsiApi.length > 280)
+                  GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        bukaLebar = !bukaLebar;
+                      });
+                    },
+                    child: Padding(
+                      padding: EdgeInsets.only(top: 8),
+                      child: Text(
+                        bukaLebar ? 'Tutup' : 'Baca selengkapnya',
+                        style: TextStyle(
+                          color: WarnaApp.aksen,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
