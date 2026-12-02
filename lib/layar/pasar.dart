@@ -89,6 +89,19 @@ class _LayarPasarState extends State<LayarPasar> {
 
   @override
   Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Pasar'),
+        bottom: PreferredSize(
+          preferredSize: Size.fromHeight(0.5),
+          child: Container(height: 0.5, color: WarnaApp.pemisah),
+        ),
+      ),
+      body: isi(context),
+    );
+  }
+
+  Widget isi(BuildContext context) {
     if (memuat) {
       return ListView(
         padding: EdgeInsets.all(16),

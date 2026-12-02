@@ -90,15 +90,6 @@ class _HalamanUtamaState extends State<HalamanUtama> {
         }
       },
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(
-            tab == 0 ? 'Pasar' : (tab == 1 ? 'Pantauan' : 'Pengaturan'),
-          ),
-          bottom: PreferredSize(
-            preferredSize: Size.fromHeight(0.5),
-            child: Container(height: 0.5, color: WarnaApp.pemisah),
-          ),
-        ),
         // landscape:
         body: SafeArea(top: false, bottom: false, child: isi),
         bottomNavigationBar: SafeArea(
